@@ -76,8 +76,6 @@ projects:
     cocina_level2: false
   - repo: sul-dlss/sul_pub
     cocina_level2: false
-  - repo: sul-dlss/suri-rails
-    cocina_level2: false
   - repo: sul-dlss/technical-metadata-service
     cocina_level2: false
   - repo: sul-dlss/voids
