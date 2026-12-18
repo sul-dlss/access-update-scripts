@@ -72,6 +72,8 @@ projects:
     cocina_level2: false
   - repo: sul-dlss/sdr_view_components
     cocina_level2: false
+  - repo: sul-dlss/shared_fs
+    cocina_level2: false    
   - repo: sul-dlss/speech-to-text
     cocina_level2: false
   - repo: sul-dlss/sul_pub
