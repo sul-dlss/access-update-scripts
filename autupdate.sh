@@ -125,6 +125,41 @@ for item in $REPOS; do
         cat $CLONE_LOCATION/.autoupdate/npm_report/$repo.txt
       fi
     fi
+
+    # Keep @herb-tools/linter on the herb gem's version. Herb releases the two together, and repos pin the
+    # linter exactly, so the updates above move the gem but not the linter. `herb-lint --upgrade` then bumps
+    # .herb.yml and turns off any newly introduced rule the code would fail; the commit message lists them.
+    herb_gem=$(sed -n 's/^    herb (\([0-9][0-9.]*\).*)$/\1/p' Gemfile.lock 2>/dev/null | head -1)
+    herb_linter=$(node -p 'require("./package.json").devDependencies?.["@herb-tools/linter"] ?? ""' 2>/dev/null)
+
+    if [[ -n "$herb_gem" && -n "$herb_linter" && "$herb_gem" != "$herb_linter" ]]; then
+      herb_report=$CLONE_LOCATION/.autoupdate/yarn_report/$repo-herb.txt
+      herb_upgrade_report=$CLONE_LOCATION/.autoupdate/yarn_report/$repo-herb-upgrade.txt
+      : > $herb_upgrade_report
+
+      if [[ -f 'yarn.lock' ]]; then
+        yarn add --dev --exact "@herb-tools/linter@$herb_gem" > $herb_report 2>&1
+      else
+        npm install --save-dev --save-exact "@herb-tools/linter@$herb_gem" > $herb_report 2>&1
+      fi
+
+      retVal=$?
+
+      if [ $retVal -eq 0 ] && [[ -f '.herb.yml' ]]; then
+        ./node_modules/.bin/herb-lint --upgrade --no-color > $herb_upgrade_report 2>&1
+        retVal=$?
+      fi
+
+      if [ $retVal -eq 0 ]; then
+        for file in package.json yarn.lock package-lock.json .herb.yml; do
+          [[ -f $file ]] && git add $file
+        done
+        git commit -m "Update Herb linter to $herb_gem" -m "$(cat $herb_upgrade_report)"
+      else
+        echo "ERROR UPDATING HERB LINTER ${repo}"
+        cat $herb_report $herb_upgrade_report
+      fi
+    fi
   fi
 
   if [[ -f '.autoupdate/postupdate' ]]; then
