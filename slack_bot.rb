@@ -28,4 +28,7 @@ end
 # Will join any arguments passed as a new line delimited message
 # Example:
 # ./slack_bot.rb "Hello Team!" "Hope all is well." Goodbye
-SlackBot.new.message(text: ARGV.join("\n")) if ARGV.any?
+#
+# Only do this when the file is run directly: scripts that `require` it
+# (e.g., git_hub_links.rb) have their own ARGV, which must not be posted.
+SlackBot.new.message(text: ARGV.join("\n")) if __FILE__ == $PROGRAM_NAME && ARGV.any?
